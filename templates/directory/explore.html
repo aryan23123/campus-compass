@@ -1,0 +1,127 @@
+{% extends "base.html" %}
+{% block title %}Explore your campus · Campus Compass{% endblock %}
+{% block content %}
+<section class="hero">
+  <div class="hero-copy">
+    <p class="eyebrow">YOUR CAMPUS, FOUND</p>
+    <h1>Good to know.<br><em>Good to go.</em></h1>
+    <p class="hero-lede">Find the places, people, and little essentials that make campus feel like yours.</p>
+    <form method="get" class="campus-select">
+      <label for="campus-choice">Exploring</label>
+      <select id="campus-choice" name="campus" onchange="this.form.submit()">
+        {% for option in campuses %}<option value="{{ option.slug }}" {% if campus and option.pk == campus.pk %}selected{% endif %}>{{ option.name }} · {{ option.city }}</option>{% endfor %}
+      </select>
+      <noscript><button class="button button-small" type="submit">Go</button></noscript>
+    </form>
+    {% if campus and not campus.is_directory_ready %}<p class="notice">This campus profile is coming soon. Switch to LPU Phagwara for the first complete directory.</p>{% endif %}
+  </div>
+  <div class="campus-scene" data-parallax aria-label="Illustrated campus schematic">
+    <div class="scene-label">ILLUSTRATED SCHEMATIC · NOT A NAVIGATION MAP</div>
+    <svg class="scene-svg" viewBox="0 0 760 490" role="img" aria-labelledby="scene-title scene-desc">
+      <title id="scene-title">Aerial illustration of a campus</title>
+      <desc id="scene-desc">Illustrated green campus with landmarks for the main gate, hostels, health centre and nearby area.</desc>
+      <defs>
+        <pattern id="grid" width="38" height="38" patternUnits="userSpaceOnUse"><path d="M38 0H0V38" fill="none" stroke="#6b8c76" stroke-opacity=".16"/></pattern>
+        <filter id="shadow" x="-30%" y="-30%" width="160%" height="170%"><feDropShadow dx="0" dy="13" stdDeviation="10" flood-color="#173a2b" flood-opacity=".23"/></filter>
+      </defs>
+      <rect x="20" y="12" width="720" height="466" rx="34" fill="#d9e8d5"/>
+      <rect x="20" y="12" width="720" height="466" rx="34" fill="url(#grid)"/>
+      <path d="M44 345 C180 304 217 401 345 349S552 293 712 347" fill="none" stroke="#f4ebd0" stroke-width="42" stroke-linecap="round"/>
+      <path d="M118 33 C134 121 213 155 246 230 S245 355 337 457" fill="none" stroke="#f4ebd0" stroke-width="27" stroke-linecap="round"/>
+      <path d="M608 39 C574 138 486 153 473 243 S520 371 661 444" fill="none" stroke="#f4ebd0" stroke-width="24" stroke-linecap="round"/>
+      <path d="M50 95h106v66H50zM531 80h141v80H531zM554 224h116v75H554zM305 375h115v67H305z" fill="#96b9a2"/>
+      <g filter="url(#shadow)">
+        <g transform="translate(280 102)">
+          <rect width="165" height="94" rx="24" fill="#fbf8ed"/>
+          <rect x="20" y="17" width="125" height="60" rx="13" fill="#e1c98e"/>
+          <path d="M35 32h95M35 48h95M35 64h58" stroke="#b48b56" stroke-width="5" stroke-linecap="round"/>
+          <circle cx="142" cy="21" r="13" fill="#e56d56"/>
+        </g>
+        <g transform="translate(75 233)">
+          <rect width="138" height="91" rx="23" fill="#f3a978"/>
+          <rect x="17" y="18" width="104" height="54" rx="12" fill="#ffd7b1"/>
+          <path d="M34 31v27M57 31v27M80 31v27M103 31v27" stroke="#bf6b53" stroke-width="7" stroke-linecap="round"/>
+        </g>
+        <g transform="translate(478 330)">
+          <rect width="142" height="86" rx="23" fill="#709e84"/>
+          <rect x="17" y="17" width="108" height="51" rx="11" fill="#dbe9d8"/>
+          <path d="M71 27v31M55 42h32" stroke="#e56d56" stroke-width="8" stroke-linecap="round"/>
+        </g>
+      </g>
+      <g fill="#4a8d62">
+        <circle cx="244" cy="66" r="13"/><circle cx="246" cy="74" r="8" fill="#bbd4a9"/>
+        <circle cx="696" cy="207" r="16"/><circle cx="694" cy="217" r="9" fill="#bbd4a9"/>
+        <circle cx="67" cy="390" r="18"/><circle cx="65" cy="402" r="10" fill="#bbd4a9"/>
+        <circle cx="455" cy="250" r="13"/><circle cx="455" cy="258" r="8" fill="#bbd4a9"/>
+        <circle cx="385" cy="285" r="15"/><circle cx="384" cy="295" r="9" fill="#bbd4a9"/>
+      </g>
+      <g font-family="system-ui,sans-serif" font-size="12" font-weight="700" fill="#234535">
+        <text x="315" y="220">CAMPUS HEART</text><text x="83" y="347">HOSTELS</text>
+        <text x="490" y="435">HEALTH CENTRE</text><text x="557" y="185">NEARBY</text>
+      </g>
+      <g fill="#fffdf5" stroke="#fff" stroke-width="3">
+        <circle cx="126" cy="180" r="9"/><circle cx="356" cy="85" r="9"/><circle cx="519" cy="296" r="9"/><circle cx="688" cy="337" r="9"/>
+      </g>
+    </svg>
+    <a class="map-pin pin-gate" href="?{% if campus %}campus={{ campus.slug }}&{% endif %}area=Main+Gate"><span>01</span> Main Gate</a>
+    <a class="map-pin pin-hostel" href="?{% if campus %}campus={{ campus.slug }}&{% endif %}area=Hostel"><span>02</span> Hostels</a>
+    <a class="map-pin pin-health" href="?{% if campus %}campus={{ campus.slug }}&{% endif %}area=Health+Centre"><span>03</span> Health Centre</a>
+    <a class="map-pin pin-nearby" href="?{% if campus %}campus={{ campus.slug }}&{% endif %}area=nearby"><span>04</span> Nearby</a>
+    <div class="scene-stamp">CAMPUS<br>COMPASS</div>
+  </div>
+</section>
+
+<section class="explore-layout">
+  <div class="directory-toolbar">
+    <div>
+      <p class="eyebrow">THE LOCAL LOWDOWN</p>
+      <h2>Explore <span>{% if campus %}{{ campus.name }}{% else %}your campus{% endif %}</span></h2>
+    </div>
+    <label class="search-wrap"><span class="visually-hidden">Search directory</span><input id="directory-search" type="search" placeholder="Search places, areas..." autocomplete="off"><span aria-hidden="true">⌕</span></label>
+  </div>
+  <nav class="category-chips" aria-label="Filter by category">
+    <a class="chip {% if not selected_category %}active{% endif %}" href="?{% if campus %}campus={{ campus.slug }}{% endif %}">Everything</a>
+    {% for category in categories %}<a class="chip {% if selected_category == category.slug %}active{% endif %}" href="?{% if campus %}campus={{ campus.slug }}&{% endif %}category={{ category.slug }}">{{ category.label }}</a>{% endfor %}
+  </nav>
+  <div class="explore-body">
+    <aside class="landmark-nav">
+      <h3>Jump around</h3>
+      <p>Pick a landmark to narrow the list.</p>
+      <a class="landmark-link" href="?{% if campus %}campus={{ campus.slug }}&{% endif %}area=Main+Gate"><span>01</span> Main Gate</a>
+      <a class="landmark-link" href="?{% if campus %}campus={{ campus.slug }}&{% endif %}area=Hostel"><span>02</span> Hostels</a>
+      <a class="landmark-link" href="?{% if campus %}campus={{ campus.slug }}&{% endif %}area=Health+Centre"><span>03</span> Health Centre</a>
+      <a class="landmark-link" href="?{% if campus %}campus={{ campus.slug }}&{% endif %}area=nearby"><span>04</span> Nearby</a>
+      <div class="map-note">Schematic labels are illustrative, not a wayfinding map.</div>
+    </aside>
+    <div class="listing-area">
+      <div class="results-heading"><h3>Places to know</h3><span id="result-count" aria-live="polite">{{ entries|length }} listed</span></div>
+      {% if entries %}
+        <div class="listing-grid" id="listing-grid">
+          {% for entry in entries %}
+          <details class="listing-card" data-search="{{ entry.label }} {{ entry.category.label }} {{ entry.area }} {{ entry.details }}" data-area="{{ entry.area|lower }}" data-category="{{ entry.category.slug }}">
+            <summary>
+              <span class="listing-icon icon-{{ entry.category.slug|slugify }}">{{ entry.category.label|slice:":1" }}</span>
+              <span class="listing-title"><small>{{ entry.category.label }}{% if entry.area %} · {{ entry.area }}{% endif %}</small><strong>{{ entry.label }}</strong></span>
+              <span class="card-arrow" aria-hidden="true">↗</span>
+            </summary>
+            <div class="listing-detail">
+              {% if entry.details %}<p>{{ entry.details }}</p>{% endif %}
+              {% if entry.verified_hours %}<p><strong>Hours checked:</strong> {{ entry.verified_hours }}</p>{% endif %}
+              {% if entry.published_phone %}<p class="card-phone">{% for number in entry.phone_links %}<a href="tel:{{ number.1 }}">Call {{ number.0 }}</a>{% endfor %}</p>{% endif %}
+              <p class="verification">{{ entry.verification_label|default:"Community listing" }}{% if entry.last_reviewed_at %} · reviewed {{ entry.last_reviewed_at|date:"M j, Y" }}{% endif %}</p>
+              {% if entry.source_url %}<a class="source-link" href="{{ entry.source_url }}" target="_blank" rel="noopener noreferrer">Check source ↗</a>{% endif %}
+              <a class="directions-link" href="https://www.google.com/maps/search/?api=1&query={{ entry.label|urlencode }}%20{{ campus.name|urlencode }}" target="_blank" rel="noopener noreferrer">Directions ↗</a>
+            </div>
+          </details>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="empty-state"><span class="empty-sun">✳</span><h3>No places here yet</h3><p>We’re getting this corner of campus ready. Know a good spot? Share it with the community.</p><a class="button" href="{% url 'suggest_place' %}">Suggest a place</a></div>
+      {% endif %}
+      <p class="no-results" id="no-results" hidden>No matches. Try a different word or category.</p>
+      <noscript><p class="notice">Search filtering needs JavaScript. Category links and the full directory still work without it.</p></noscript>
+      <div class="contribute-callout"><span class="callout-mark">+</span><span><strong>Know something we missed?</strong><small>Student suggestions go to a campus moderator for review.</small></span><a href="{% url 'suggest_place' %}">Share a tip →</a></div>
+    </div>
+  </div>
+</section>
+{% endblock %}

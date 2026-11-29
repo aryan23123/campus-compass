@@ -1,0 +1,47 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#172d25">
+  <title>{% block title %}Campus Compass{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'directory/site.css' %}">
+  <script defer src="{% static 'directory/site.js' %}"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div class="urgent-strip">
+    <span><strong>Need urgent help?</strong> National emergency <a href="tel:112">112</a></span>
+    {% if prominent_health %}<span> LPU medical helpline <a href="tel:01824501227">01824-501227</a> · 24 hours</span>{% endif %}
+    <a class="urgent-link" href="{% url 'help' %}">Open Help</a>
+  </div>
+  <header class="site-header">
+    <a class="brand" href="{% url 'explore' %}" aria-label="Campus Compass home"><span class="brand-mark">C</span><span>campus<span class="brand-light">compass</span></span></a>
+    <nav aria-label="Main navigation">
+      <a href="{% url 'explore' %}">Explore</a>
+      <a href="{% url 'today' %}">Today</a>
+      <a href="{% url 'timetable_directory' %}">Schedules</a>
+      <a href="{% url 'timetable_upload' %}">My timetable</a>
+      <a href="{% url 'suggest_place' %}">Suggest a place</a>
+    </nav>
+    <div class="account-nav">
+      {% if user.is_authenticated %}
+        <span class="user-greeting">{{ user.username }}</span>
+        <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="text-button" type="submit">Log out</button></form>
+      {% else %}
+        <a href="{% url 'login' %}">Log in</a><a class="button button-small" href="{% url 'signup' %}">Create account</a>
+      {% endif %}
+    </div>
+  </header>
+  <main id="main">
+    {% if messages %}<div class="messages" role="status">{% for message in messages %}<p class="message {{ message.tags }}">{{ message }}</p>{% endfor %}</div>{% endif %}
+    {% block content %}{% endblock %}
+  </main>
+  <footer class="site-footer">
+    <a href="{% url 'help' %}">Help & emergency contacts</a>
+    <span>Campus Compass · A community guide, not an official navigation map</span>
+  </footer>
+  <a class="help-fab" href="{% url 'help' %}" aria-label="Get help">Help</a>
+</body>
+</html>

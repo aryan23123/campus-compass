@@ -1,0 +1,25 @@
+__pycache__/
+*.py[cod]
+*.sqlite3
+.venv/
+venv/
+.DS_Store
+staticfiles/
+media/
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Python testing and coverage
+.pytest_cache/
+.coverage
+htmlcov/
+
+# IDE settings
+.vscode/
+.idea/
+
+# Deployment-generated files
+*.log

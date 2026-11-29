@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Review timetable rows · Campus Compass{% endblock %}
+{% block content %}
+<section class="form-page">
+  <p class="eyebrow">STEP 2 OF 2 · REVIEW BEFORE SAVING</p>
+  <h1>Make it <em>yours.</em></h1>
+  <p>{{ campus.name }} · {{ program }} · {{ academic_term }} · Section {{ section }}</p>
+  <p class="form-hint">OCR is only a starting point. Check each extracted value. These rows will be saved to your private planner immediately.</p>
+  {% if row_errors %}<div class="form-errors">One or more rows need correction. Review the highlighted fields.</div>{% endif %}
+  <form method="post" class="form-card" id="preview-form">{% csrf_token %}
+    <input type="hidden" name="stage" value="confirm"><input type="hidden" name="token" value="{{ token }}">
+    <input type="hidden" name="campus_id" value="{{ campus.pk }}"><input type="hidden" name="program" value="{{ program }}"><input type="hidden" name="academic_term" value="{{ academic_term }}"><input type="hidden" name="section" value="{{ section }}">
+    <input type="hidden" name="row_count" id="row-count" value="{{ rows|length }}">
+    <div id="rows-container">
+    {% for row in rows %}
+    <fieldset class="timetable-row"><legend>Class {{ forloop.counter }}</legend>
+      <div class="form-grid">
+        <div class="field"><label for="row_{{ forloop.counter0 }}_course_code">Course code</label><input id="row_{{ forloop.counter0 }}_course_code" name="row_{{ forloop.counter0 }}_course_code" value="{{ row.course_code }}" maxlength="40" required></div>
+        <div class="field"><label for="row_{{ forloop.counter0 }}_weekday">Weekday</label><select id="row_{{ forloop.counter0 }}_weekday" name="row_{{ forloop.counter0 }}_weekday">{% for day in weekdays %}<option value="{{ day }}" {% if row.weekday == day %}selected{% endif %}>{{ day }}</option>{% endfor %}</select></div>
+        <div class="field"><label for="row_{{ forloop.counter0 }}_start_time">Start</label><input type="time" id="row_{{ forloop.counter0 }}_start_time" name="row_{{ forloop.counter0 }}_start_time" value="{{ row.start_time }}" required></div>
+        <div class="field"><label for="row_{{ forloop.counter0 }}_end_time">End</label><input type="time" id="row_{{ forloop.counter0 }}_end_time" name="row_{{ forloop.counter0 }}_end_time" value="{{ row.end_time }}" required></div>
+        <div class="field"><label for="row_{{ forloop.counter0 }}_room">Room</label><input id="row_{{ forloop.counter0 }}_room" name="row_{{ forloop.counter0 }}_room" value="{{ row.room }}" maxlength="80"></div>
+        <div class="field"><label for="row_{{ forloop.counter0 }}_effective_date">Effective date (optional)</label><input type="date" id="row_{{ forloop.counter0 }}_effective_date" name="row_{{ forloop.counter0 }}_effective_date" value="{{ row.effective_date }}"></div>
+      </div>
+    </fieldset>
+    {% endfor %}
+    </div>
+    <button class="button button-small add-row-button" id="add-timetable-row" type="button">+ Add another class</button>
+    <button class="button" type="submit">Save to my planner →</button>
+    <a class="cancel-link" href="{% url 'timetable_upload' %}">Discard and start again</a>
+  </form>
+  {% if ocr_excerpt %}<details class="ocr-help"><summary>View extracted text for reference</summary><pre>{{ ocr_excerpt }}</pre></details>{% endif %}
+</section>
+<template id="timetable-row-template">
+  <fieldset class="timetable-row"><legend>Class __INDEX__</legend><div class="form-grid">
+    <div class="field"><label for="row___INDEX___course_code">Course code</label><input id="row___INDEX___course_code" name="row___INDEX___course_code" maxlength="40" required></div>
+    <div class="field"><label for="row___INDEX___weekday">Weekday</label><select id="row___INDEX___weekday" name="row___INDEX___weekday">{% for day in weekdays %}<option value="{{ day }}">{{ day }}</option>{% endfor %}</select></div>
+    <div class="field"><label for="row___INDEX___start_time">Start</label><input type="time" id="row___INDEX___start_time" name="row___INDEX___start_time" required></div>
+    <div class="field"><label for="row___INDEX___end_time">End</label><input type="time" id="row___INDEX___end_time" name="row___INDEX___end_time" required></div>
+    <div class="field"><label for="row___INDEX___room">Room</label><input id="row___INDEX___room" name="row___INDEX___room" maxlength="80"></div>
+    <div class="field"><label for="row___INDEX___effective_date">Effective date (optional)</label><input type="date" id="row___INDEX___effective_date" name="row___INDEX___effective_date"></div>
+  </div></fieldset>
+</template>
+{% endblock %}

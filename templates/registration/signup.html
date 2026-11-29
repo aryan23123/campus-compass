@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Create account · Campus Compass{% endblock %}
+{% block content %}
+<section class="form-page auth-page"><p class="eyebrow">YOUR PERSONAL PLANNER</p><h1>Make room<br><em>for your day.</em></h1>
+  <p>Creating an account gives you a private planner. A regular account is not a verified campus membership.</p>
+  <form method="post" class="form-card">{% csrf_token %}
+    {% for field in form %}<div class="field"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% if field.help_text %}<small>{{ field.help_text|safe }}</small>{% endif %}{{ field.errors }}</div>{% endfor %}
+    <button class="button" type="submit">Create account</button>
+  </form>
+</section>
+{% endblock %}

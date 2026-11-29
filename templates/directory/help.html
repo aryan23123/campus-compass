@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Help & emergency contacts · Campus Compass{% endblock %}
+{% block content %}
+<section class="page-heading help-heading">
+  <p class="eyebrow">SAVE THIS PAGE</p>
+  <h1>Help, right<br><em>when you need it.</em></h1>
+  <p>Verified public contacts for emergency response, healthcare, and student support. This page works without JavaScript.</p>
+</section>
+<section class="urgent-cards" aria-label="Immediate help">
+  <article class="urgent-card national"><span class="urgent-kicker">NATIONAL EMERGENCY</span><strong>112</strong><p>National emergency response</p><a class="button button-light" href="tel:112">Call 112</a><a class="official-source" href="https://www.mha.gov.in/emergency-response-support-system-erss" target="_blank" rel="noopener noreferrer">Ministry of Home Affairs ↗</a></article>
+  <article class="urgent-card medical"><span class="urgent-kicker">LPU · 24-HOUR MEDICAL HELPLINE</span><strong>01824-501227</strong><p>Uni Health Centre</p><a class="button button-light" href="tel:01824501227">Call Health Centre</a><a class="official-source" href="https://www.lpu.in/student-services/healthcare.php/" target="_blank" rel="noopener noreferrer">Official healthcare contacts ↗</a></article>
+</section>
+{% if campus %}
+<section class="help-directory">
+  <div class="results-heading"><div><p class="eyebrow">LOVELY PROFESSIONAL UNIVERSITY</p><h2>Healthcare & student support</h2></div><span>Phagwara</span></div>
+  <div class="help-entries">
+    {% for entry in help_entries %}
+    {% if entry.slug != "national-emergency-112" and entry.slug != "national-anti-ragging" %}
+    <article class="help-entry">
+      <div><small>{{ entry.category.label }}{% if entry.verified_hours %} · {{ entry.verified_hours }}{% endif %}</small><h3>{{ entry.label }}</h3>{% if entry.details %}<p>{{ entry.details }}</p>{% endif %}</div>
+      {% if entry.published_phone %}<span class="help-number">{% for number in entry.phone_links %}<a href="tel:{{ number.1 }}">{{ number.0 }}</a>{% if not forloop.last %}<br>{% endif %}{% endfor %}</span>{% endif %}
+      {% if entry.source_url %}<a class="source-link" href="{{ entry.source_url }}" target="_blank" rel="noopener noreferrer">Source ↗</a>{% endif %}
+    </article>
+    {% endif %}
+    {% endfor %}
+  </div>
+  <article class="help-entry anti-ragging">
+    <div><small>STUDENT SUPPORT · 24X7 TOLL-FREE</small><h3>National Anti-Ragging Helpline</h3><p>Call for confidential support and reporting.</p></div>
+    <a class="help-number" href="tel:18001805522">1800-180-5522</a>
+    <a class="source-link" href="https://ugc.gov.in/" target="_blank" rel="noopener noreferrer">UGC ↗</a>
+  </article>
+</section>
+{% endif %}
+<section class="help-note"><span class="notice-icon">i</span><p>If someone is in immediate danger, call <a href="tel:112">112</a> first. Contact hours and numbers can change; official source links are shown with each entry.</p></section>
+{% endblock %}

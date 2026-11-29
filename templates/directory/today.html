@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Today · Campus Compass{% endblock %}
+{% block content %}
+<section class="page-heading today-heading">
+  <p class="eyebrow">YOUR DAY, AT A GLANCE</p>
+  <h1>Today looks<br><em>like this.</em></h1>
+  <p>{{ today_name }} · Your planner stays private. Community details are marked where independently confirmed.</p>
+  <a class="button" href="{% url 'timetable_upload' %}">Add from screenshot</a>
+  <a class="source-link" href="{% url 'timetable_directory' %}">Browse confirmed schedules →</a>
+</section>
+{% if next_class %}<section class="next-class-card"><div><p class="eyebrow">UP NEXT</p><h2>{{ next_class.item.course_code }}</h2><p>{{ next_class.item.start_time|time:"H:i" }}–{{ next_class.item.end_time|time:"H:i" }} · {{ next_class.item.room|default:"Room to be added" }}</p></div><span class="class-source">{{ next_class.source }}</span></section>{% endif %}
+<section class="today-list">
+  <div class="results-heading"><h2>Rest of the day</h2><span>{{ classes|length }} classes</span></div>
+  {% for row in classes %}
+  <article class="today-class {% if row.status == 'disputed' %}is-disputed{% endif %}">
+    <time>{{ row.item.start_time|time:"H:i" }}<small>{{ row.item.end_time|time:"H:i" }}</small></time>
+    <div><h3>{{ row.item.course_code }}</h3><p>{{ row.item.group.program }} · {{ row.item.group.section }} · {{ row.item.room|default:"Room not set" }}</p>{% if row.status == "disputed" %}<small class="dispute-note">A newer report conflicts. Last confirmed room and time remain visible.</small>{% endif %}</div>
+    <span class="class-source">{{ row.source }}</span>
+  </article>
+  {% empty %}
+  <div class="empty-state"><span class="empty-sun">✳</span><h3>Your day is still open</h3><p>Upload a timetable screenshot to build a private planner. You can use it without campus verification.</p><a class="button" href="{% url 'timetable_upload' %}">Build my planner</a></div>
+  {% endfor %}
+</section>
+{% endblock %}

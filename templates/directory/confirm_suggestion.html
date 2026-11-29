@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Confirm a directory detail · Campus Compass{% endblock %}
+{% block content %}
+<section class="form-page">
+  <p class="eyebrow">INDEPENDENT STUDENT EVIDENCE</p>
+  <h1>Confirm a detail<br><em>you know firsthand.</em></h1>
+  <p>Enter the exact value you can independently confirm. We never show pending suggestions publicly; matching reports go only to campus moderators.</p>
+  <form method="post" class="form-card">{% csrf_token %}
+    {{ form.non_field_errors }}
+    {% for field in form %}<div class="field"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{{ field.errors }}</div>{% endfor %}
+    <button class="button" type="submit">Send matching confirmation →</button>
+  </form>
+</section>
+{% endblock %}

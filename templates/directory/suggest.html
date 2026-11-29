@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Suggest a place · Campus Compass{% endblock %}
+{% block content %}
+<section class="form-page">
+  <p class="eyebrow">HELP KEEP IT CURRENT</p>
+  <h1>Know a place?<br><em>Pass it on.</em></h1>
+  <p>Your suggestion goes to campus moderators. It will not be published automatically. Private reviewer notes and your identity are never shown on public pages.</p>
+  <form method="post" class="form-card">{% csrf_token %}
+    {% for field in form %}
+    <div class="field"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% if field.help_text %}<small>{{ field.help_text }}</small>{% endif %}{{ field.errors }}</div>
+    {% endfor %}
+    <button class="button" type="submit">Send to moderators →</button>
+  </form>
+  <p class="auth-switch">Already know the exact detail independently? <a href="{% url 'confirm_matching_suggestion' %}">Send a matching confirmation</a>.</p>
+</section>
+{% endblock %}

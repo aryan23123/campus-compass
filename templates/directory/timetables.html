@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Community schedules · Campus Compass{% endblock %}
+{% block content %}
+<section class="page-heading today-heading">
+  <p class="eyebrow">COMMUNITY-CONFIRMED TIMETABLES</p>
+  <h1>Shared by students.<br><em>Checked by agreement.</em></h1>
+  <p>Only schedules that reach the campus confirmation threshold appear here. Conflicts keep the last confirmed version visible.</p>
+</section>
+<section class="schedule-browser">
+  <form method="get" class="schedule-filters">
+    <div class="field"><label for="schedule-campus">Campus</label><select id="schedule-campus" name="campus" onchange="this.form.submit()">{% for item in campuses %}<option value="{{ item.slug }}" {% if campus and item.pk == campus.pk %}selected{% endif %}>{{ item.name }}</option>{% endfor %}</select></div>
+    {% if groups %}<div class="field"><label for="schedule-group">Program · term · section</label><select id="schedule-group" name="group" onchange="this.form.submit()">{% for item in groups %}<option value="{{ item.pk }}" {% if selected_group and item.pk == selected_group.pk %}selected{% endif %}>{{ item.program }} · {{ item.academic_term }} · {{ item.section }}</option>{% endfor %}</select></div>{% endif %}
+    {% if versions %}<div class="field"><label for="schedule-version">Schedule version</label><select id="schedule-version" name="version" onchange="this.form.submit()">{% for item in versions %}<option value="{{ item.number }}" {% if item.number == selected_version %}selected{% endif %}>Version {{ item.number }}{% if item.effective_date %} · from {{ item.effective_date|date:"M j, Y" }}{% endif %}</option>{% endfor %}</select></div>{% endif %}
+  </form>
+  {% if selected_group %}
+  <div class="schedule-meta"><span>{{ selected_group.campus.name }} · {{ selected_group.program }} · {{ selected_group.academic_term }} · {{ selected_group.section }}</span><span>Version {{ selected_version }}</span></div>
+  <div class="schedule-rows">
+    {% for item in classes %}
+    <article class="schedule-row {% if item.status == 'disputed' %}is-disputed{% endif %}">
+      <span class="schedule-day">{{ item.weekday }}</span>
+      <div><h2>{{ item.course_code }}</h2><p>{{ item.start_time|time:"H:i" }}–{{ item.end_time|time:"H:i" }} · {{ item.room|default:"Room pending" }}</p>
+        {% if item.effective_date %}<small>Effective {{ item.effective_date|date:"M j, Y" }} · </small>{% endif %}
+        <small>{{ item.confirmations }} confirmations · last confirmed {{ item.last_confirmed_at|date:"M j, Y" }}</small>
+        {% if item.status == "disputed" %}<small class="dispute-note">Disputed. The last confirmed schedule remains visible while reports are reviewed.</small>{% endif %}
+      </div>
+      <span class="class-source">{% if item.status == "disputed" %}Last confirmed{% else %}Community-confirmed{% endif %}</span>
+    </article>
+    {% empty %}
+    <div class="empty-state"><span class="empty-sun">✳</span><h3>No shared schedule yet</h3><p>Verified student reports are still building agreement for this section. Your personal timetable is always available privately.</p><a class="button" href="{% url 'timetable_upload' %}">Add your timetable</a></div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="empty-state"><h3>No schedule groups yet</h3><p>Shared schedules will appear after students submit verified matching reports.</p></div>
+  {% endif %}
+</section>
+{% endblock %}

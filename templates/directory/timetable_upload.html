@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Add timetable · Campus Compass{% endblock %}
+{% block content %}
+<section class="form-page">
+  <p class="eyebrow">PRIVATE BY DEFAULT</p>
+  <h1>Turn a timetable<br><em>into your day.</em></h1>
+  <p>Upload a screenshot. We extract the rows on this server, then discard the image. Review every field before saving.</p>
+  <div class="privacy-callout"><strong>Your screenshot is not kept.</strong><span>Only confirmed timetable fields and an image fingerprint for duplicate warnings are stored. Your planner is private unless you have an eligible verified campus account.</span></div>
+  <form method="post" enctype="multipart/form-data" class="form-card">{% csrf_token %}
+    {% if upload_form.non_field_errors %}<div class="form-errors">{{ upload_form.non_field_errors }}</div>{% endif %}
+    <div class="field"><label for="{{ upload_form.screenshot.id_for_label }}">Timetable screenshot (PNG or JPEG)</label>{{ upload_form.screenshot }}{{ upload_form.screenshot.errors }}<small>Max 8 MB. Screenshots are never saved to media storage.</small></div>
+    <div class="form-grid">
+      <div class="field"><label for="{{ upload_form.campus.id_for_label }}">Campus</label>{{ upload_form.campus }}{{ upload_form.campus.errors }}</div>
+      <div class="field"><label for="{{ upload_form.program.id_for_label }}">Program</label>{{ upload_form.program }}{{ upload_form.program.errors }}</div>
+      <div class="field"><label for="{{ upload_form.academic_term.id_for_label }}">Academic term</label>{{ upload_form.academic_term }}{{ upload_form.academic_term.errors }}</div>
+      <div class="field"><label for="{{ upload_form.section.id_for_label }}">Section</label>{{ upload_form.section }}{{ upload_form.section.errors }}</div>
+    </div>
+    <p class="form-hint">Campus, program, term, and section are required to keep schedules separate. We don't infer them from the image.</p>
+    <button class="button" type="submit" name="stage" value="extract">Extract and review rows →</button>
+  </form>
+  <details class="ocr-help"><summary>What can the OCR read?</summary><p>Clear course codes, weekday names, start/end times, room labels, and dates. You can correct anything in the next step. For macOS, install Tesseract with <code>brew install tesseract</code>.</p></details>
+</section>
+{% endblock %}
