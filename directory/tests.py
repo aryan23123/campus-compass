@@ -49,6 +49,25 @@ class CampusDirectoryTests(TestCase):
         self.assertContains(signup_page, "Campus Compass")
         self.assertContains(signup_page, "data-password-toggle")
         self.assertContains(signup_page, "Already have an account?")
+        for help_text in (
+            "Your password can’t be too similar",
+            "Your password must contain at least 8 characters.",
+            "Your password can’t be a commonly used password.",
+            "Your password can’t be entirely numeric.",
+            "Required. 150 characters or fewer.",
+            "Enter the same password as before, for verification.",
+        ):
+            self.assertNotContains(signup_page, help_text)
+
+        invalid_signup = self.client.post("/accounts/signup/", {
+            "username": "invalid-student",
+            "email": "invalid-student@example.test",
+            "password1": "short",
+            "password2": "short",
+        })
+        self.assertEqual(invalid_signup.status_code, 200)
+        self.assertContains(invalid_signup, "This password is too short.")
+        self.assertNotContains(invalid_signup, "id_password1_helptext")
 
         credentials = {
             "username": "compass-student",

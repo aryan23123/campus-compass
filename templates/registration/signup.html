@@ -21,7 +21,6 @@
             <button class="password-toggle" type="button" data-password-toggle aria-controls="{{ field.id_for_label }}" aria-label="Show password" hidden>Show</button>
           </div>
           {% else %}{{ field }}{% endif %}
-          {% if field.help_text %}<div class="field-help">{{ field.help_text|safe }}</div>{% endif %}
           {{ field.errors }}
         </div>
         {% endfor %}
