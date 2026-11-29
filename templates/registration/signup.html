@@ -1,11 +1,34 @@
 {% extends "base.html" %}
 {% block title %}Create account · Campus Compass{% endblock %}
+{% block body_class %}auth-layout-page{% endblock %}
 {% block content %}
-<section class="form-page auth-page"><p class="eyebrow">YOUR PERSONAL PLANNER</p><h1>Make room<br><em>for your day.</em></h1>
-  <p>Creating an account gives you a private planner. A regular account is not a verified campus membership.</p>
-  <form method="post" class="form-card">{% csrf_token %}
-    {% for field in form %}<div class="field"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% if field.help_text %}<small>{{ field.help_text|safe }}</small>{% endif %}{{ field.errors }}</div>{% endfor %}
-    <button class="button" type="submit">Create account</button>
-  </form>
+<section class="auth-layout auth-layout-signup">
+  {% include "partials/auth_aside.html" %}
+  <div class="auth-form-side">
+    <div class="auth-card">
+      <div class="auth-mobile-brand">{% include "partials/brand.html" %}</div>
+      <p class="eyebrow">YOUR PERSONAL PLANNER</p>
+      <h1>Make room for your day.</h1>
+      <p class="auth-intro">Create an account for your private planner. A regular account is not a verified campus membership.</p>
+      <form method="post" class="auth-form">
+        {% csrf_token %}
+        {% for field in form %}
+        <div class="field">
+          <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+          {% if field.name == "password1" or field.name == "password2" %}
+          <div class="password-field">
+            {{ field }}
+            <button class="password-toggle" type="button" data-password-toggle aria-controls="{{ field.id_for_label }}" aria-label="Show password" hidden>Show</button>
+          </div>
+          {% else %}{{ field }}{% endif %}
+          {% if field.help_text %}<div class="field-help">{{ field.help_text|safe }}</div>{% endif %}
+          {{ field.errors }}
+        </div>
+        {% endfor %}
+        <button class="button auth-submit" type="submit">Create account <span aria-hidden="true">→</span></button>
+      </form>
+      <p class="auth-switch">Already have an account? <a href="{% url 'login' %}">Log in <span aria-hidden="true">→</span></a></p>
+    </div>
+  </div>
 </section>
 {% endblock %}

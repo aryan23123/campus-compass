@@ -39,6 +39,37 @@ class CampusDirectoryTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.json(), {"status": "ok"})
 
+    def test_auth_pages_keep_branding_registration_and_login_working(self):
+        login_page = self.client.get("/accounts/login/")
+        self.assertContains(login_page, "Campus Compass")
+        self.assertContains(login_page, "data-password-toggle")
+        self.assertContains(login_page, "Create an account")
+
+        signup_page = self.client.get("/accounts/signup/")
+        self.assertContains(signup_page, "Campus Compass")
+        self.assertContains(signup_page, "data-password-toggle")
+        self.assertContains(signup_page, "Already have an account?")
+
+        credentials = {
+            "username": "compass-student",
+            "email": "compass-student@example.test",
+            "password1": "M8!vR4#qZ2@xP6",
+            "password2": "M8!vR4#qZ2@xP6",
+        }
+        signup_response = self.client.post("/accounts/signup/", credentials)
+        self.assertRedirects(signup_response, "/today/", fetch_redirect_response=False)
+        self.assertTrue(User.objects.filter(username=credentials["username"]).exists())
+        self.assertEqual(self.client.get("/today/").status_code, 200)
+
+        logout_response = self.client.post("/accounts/logout/")
+        self.assertRedirects(logout_response, "/", fetch_redirect_response=False)
+        login_response = self.client.post("/accounts/login/", {
+            "username": credentials["username"],
+            "password": credentials["password1"],
+        })
+        self.assertRedirects(login_response, "/today/", fetch_redirect_response=False)
+        self.assertEqual(self.client.get("/today/").status_code, 200)
+
     def test_seed_is_repeatable_and_preserves_moderator_edits(self):
         self.assertEqual(University.objects.count(), 10)
         emergency = DirectoryEntry.objects.get(slug="national-emergency-112")

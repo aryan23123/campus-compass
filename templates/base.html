@@ -4,12 +4,13 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#172d25">
+  <meta name="theme-color" content="#10172d">
   <title>{% block title %}Campus Compass{% endblock %}</title>
+  <link rel="icon" type="image/svg+xml" href="{% static 'directory/favicon.svg' %}">
   <link rel="stylesheet" href="{% static 'directory/site.css' %}">
   <script defer src="{% static 'directory/site.js' %}"></script>
 </head>
-<body>
+<body class="{% block body_class %}{% endblock %}">
   <a class="skip-link" href="#main">Skip to content</a>
   <div class="urgent-strip">
     <span><strong>Need urgent help?</strong> National emergency <a href="tel:112">112</a></span>
@@ -17,21 +18,29 @@
     <a class="urgent-link" href="{% url 'help' %}">Open Help</a>
   </div>
   <header class="site-header">
-    <a class="brand" href="{% url 'explore' %}" aria-label="Campus Compass home"><span class="brand-mark">C</span><span>campus<span class="brand-light">compass</span></span></a>
-    <nav aria-label="Main navigation">
-      <a href="{% url 'explore' %}">Explore</a>
-      <a href="{% url 'today' %}">Today</a>
-      <a href="{% url 'timetable_directory' %}">Schedules</a>
-      <a href="{% url 'timetable_upload' %}">My timetable</a>
-      <a href="{% url 'suggest_place' %}">Suggest a place</a>
-    </nav>
-    <div class="account-nav">
-      {% if user.is_authenticated %}
-        <span class="user-greeting">{{ user.username }}</span>
-        <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="text-button" type="submit">Log out</button></form>
-      {% else %}
-        <a href="{% url 'login' %}">Log in</a><a class="button button-small" href="{% url 'signup' %}">Create account</a>
-      {% endif %}
+    <div class="site-header-inner">
+      {% include "partials/brand.html" %}
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="header-links" hidden>
+        <span class="nav-toggle-lines" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="visually-hidden">Toggle menu</span>
+      </button>
+      <div class="header-links" id="header-links">
+        <nav class="site-nav" aria-label="Main navigation">
+          <a href="{% url 'explore' %}">Explore</a>
+          <a href="{% url 'today' %}">Today</a>
+          <a href="{% url 'timetable_directory' %}">Schedules</a>
+          <a href="{% url 'timetable_upload' %}">My timetable</a>
+          <a href="{% url 'suggest_place' %}">Suggest a place</a>
+        </nav>
+        <div class="account-nav">
+          {% if user.is_authenticated %}
+            <span class="user-greeting">{{ user.username }}</span>
+            <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="text-button" type="submit">Log out</button></form>
+          {% else %}
+            <a href="{% url 'login' %}">Log in</a><a class="button button-small" href="{% url 'signup' %}">Create account</a>
+          {% endif %}
+        </div>
+      </div>
     </div>
   </header>
   <main id="main">
@@ -39,8 +48,9 @@
     {% block content %}{% endblock %}
   </main>
   <footer class="site-footer">
-    <a href="{% url 'help' %}">Help & emergency contacts</a>
+    <div class="footer-brand">{% include "partials/brand.html" %}</div>
     <span>Campus Compass · A community guide, not an official navigation map</span>
+    <a href="{% url 'help' %}">Help & emergency contacts <span aria-hidden="true">↗</span></a>
   </footer>
   <a class="help-fab" href="{% url 'help' %}" aria-label="Get help">Help</a>
 </body>

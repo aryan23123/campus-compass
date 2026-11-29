@@ -1,4 +1,57 @@
 (() => {
+  const navToggle = document.querySelector(".nav-toggle");
+  const headerLinks = document.querySelector("#header-links");
+  const navBreakpoint = window.matchMedia("(max-width: 820px)");
+
+  if (navToggle && headerLinks) {
+    const syncNavigation = () => {
+      if (navBreakpoint.matches) {
+        navToggle.hidden = false;
+        headerLinks.hidden = navToggle.getAttribute("aria-expanded") !== "true";
+      } else {
+        navToggle.hidden = true;
+        navToggle.setAttribute("aria-expanded", "false");
+        headerLinks.hidden = false;
+      }
+    };
+
+    navToggle.addEventListener("click", () => {
+      const expanded = navToggle.getAttribute("aria-expanded") === "true";
+      navToggle.setAttribute("aria-expanded", String(!expanded));
+      headerLinks.hidden = expanded;
+    });
+    headerLinks.addEventListener("click", (event) => {
+      if (event.target.closest("a") && navBreakpoint.matches) {
+        navToggle.setAttribute("aria-expanded", "false");
+        headerLinks.hidden = true;
+      }
+    });
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && navBreakpoint.matches && navToggle.getAttribute("aria-expanded") === "true") {
+        navToggle.setAttribute("aria-expanded", "false");
+        headerLinks.hidden = true;
+        navToggle.focus();
+      }
+    });
+    navBreakpoint.addEventListener("change", syncNavigation);
+    syncNavigation();
+  }
+
+  document.querySelectorAll("[data-password-toggle]").forEach((toggle) => {
+    const input = document.getElementById(toggle.getAttribute("aria-controls"));
+    if (!input) return;
+
+    toggle.hidden = false;
+    toggle.setAttribute("aria-pressed", "false");
+    toggle.addEventListener("click", () => {
+      const visible = input.type === "password";
+      input.type = visible ? "text" : "password";
+      toggle.textContent = visible ? "Hide" : "Show";
+      toggle.setAttribute("aria-label", visible ? "Hide password" : "Show password");
+      toggle.setAttribute("aria-pressed", String(visible));
+    });
+  });
+
   const search = document.querySelector("#directory-search");
   const cards = [...document.querySelectorAll(".listing-card")];
   const noResults = document.querySelector("#no-results");

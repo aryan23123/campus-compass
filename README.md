@@ -1,6 +1,6 @@
 # Campus Compass
 
-**Live Demo:** _Not deployed yet — pending Neon and Render account setup._
+**Live Demo:** [Campus Compass](https://campus-compass-rkac.onrender.com/)
 
 **GitHub:** [aryan23123/campus-compass](https://github.com/aryan23123/campus-compass)
 
@@ -9,6 +9,7 @@ Campus Compass is a Django campus directory and private timetable planner. It cu
 ## Features
 
 - Explore campus listings by campus, category, area, and search.
+- Responsive Campus Compass identity with a custom compass logo, matching favicon, and accessible navigation.
 - Server-rendered emergency Help page, with phone links and official sources.
 - Student place suggestions and evidence reviewed by campus moderators in Django Admin.
 - Private timetable screenshot extraction using Tesseract OCR, with editable review before saving.
@@ -89,7 +90,7 @@ The root `render.yaml` is configured for the existing repository `aryan23123/cam
 3. Sign in to [Render](https://dashboard.render.com/), connect the GitHub account that can access this existing repository, then create a **Blueprint** from `aryan23123/campus-compass` on `main`. Review the service and choose the **Free** compute plan; do not add a paid database or disk.
 4. When Render prompts for the `DATABASE_URL` value (`sync: false` in the Blueprint), paste the real direct, non-pooled connection string from Neon into the secret field. The Blueprint generates `DJANGO_SECRET_KEY` and sets `DJANGO_DEBUG=false`. No other secret or placeholder is needed.
 5. Let Render build and deploy. Review the build/runtime logs and confirm its `/healthz/` check succeeds. On first startup, Django migrates the Neon database and seeds the public directory. Demo accounts are not created.
-6. Render assigns the public `https://<service-name>.onrender.com` address. Verify Explore, Help, sign-in, a private timetable upload, and the health endpoint before replacing the Live Demo placeholder above.
+6. Render assigns the public `https://<service-name>.onrender.com` address. Verify Explore, Help, sign-in, a private timetable upload, and the health endpoint before considering deployment complete.
 
 ### Free-tier behavior and limits
 
@@ -97,4 +98,4 @@ This configuration does not add a paid service. Render Free web services sleep a
 
 ## Live Demo
 
-_Not deployed yet. The public Render URL will be added after account setup and live verification._
+[Open Campus Compass](https://campus-compass-rkac.onrender.com/)
