@@ -1,0 +1,15 @@
+.git
+.gitignore
+.venv
+venv
+__pycache__
+*.py[cod]
+*.sqlite3
+.env
+.env.*
+!.env.example
+staticfiles
+media
+.DS_Store
+.coverage
+htmlcov

@@ -34,6 +34,11 @@ class CampusDirectoryTests(TestCase):
         self.food = DirectoryCategory.objects.get(slug="food")
         self.healthcare = DirectoryCategory.objects.get(slug="healthcare")
 
+    def test_health_endpoint_checks_database_and_returns_json(self):
+        response = self.client.get("/healthz/")
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json(), {"status": "ok"})
+
     def test_seed_is_repeatable_and_preserves_moderator_edits(self):
         self.assertEqual(University.objects.count(), 10)
         emergency = DirectoryEntry.objects.get(slug="national-emergency-112")

@@ -4,6 +4,7 @@ from directory import views
 
 urlpatterns = [
     path("admin/", admin.site.urls),
+    path("healthz/", views.health_check, name="health_check"),
     path("", views.explore, name="explore"),
     path("help/", views.help_page, name="help"),
     path("today/", views.today, name="today"),

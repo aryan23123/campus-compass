@@ -6,16 +6,12 @@ venv/
 .DS_Store
 staticfiles/
 media/
-
-# Environment variables and secrets
 .env
 .env.*
 !.env.example
-
-# Python testing and coverage
-.pytest_cache/
 .coverage
 htmlcov/
+.pytest_cache/
 
 # IDE settings
 .vscode/

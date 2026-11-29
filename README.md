@@ -1,54 +1,100 @@
 # Campus Compass
 
-A Django campus directory and private timetable planner. The first directory-ready campus is LPU Phagwara. SQLite is the local database; screenshots are OCR-processed in memory and are never saved to media storage.
+**Live Demo:** _Not deployed yet — pending Neon and Render account setup._
+
+**GitHub:** [aryan23123/campus-compass](https://github.com/aryan23123/campus-compass)
+
+Campus Compass is a Django campus directory and private timetable planner. It currently has a complete official-contact directory for LPU Phagwara and starter profiles for nine additional universities.
+
+## Features
+
+- Explore campus listings by campus, category, area, and search.
+- Server-rendered emergency Help page, with phone links and official sources.
+- Student place suggestions and evidence reviewed by campus moderators in Django Admin.
+- Private timetable screenshot extraction using Tesseract OCR, with editable review before saving.
+- Personal timetables, campus-verified community agreement, disputes, and schedule history.
+- Fictional local testing accounts and sample timetable screenshots.
+
+## Technology
+
+- Python 3.14 and Django 6.1
+- SQLite for local development; PostgreSQL when `DATABASE_URL` is configured
+- Pillow and pytesseract, using the Tesseract system executable
+- Gunicorn and WhiteNoise in production
+- Render Docker web service and Neon PostgreSQL database
 
 ## Local setup (macOS)
 
 ```sh
-cd "Campus Compass"
+cd "/Users/arrw/Django/Campus Compass"
 python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
 brew install tesseract
 python manage.py migrate
 python manage.py seed_campus
-python manage.py seed_demo
 python manage.py runserver
 ```
 
-Open `http://127.0.0.1:8000/` to access the locally running application.
+Open <http://127.0.0.1:8000/>. Local development uses `db.sqlite3` unless `DATABASE_URL` is explicitly set. Run `python manage.py seed_demo` to create local-only demo accounts and synthetic images. **Never run that command in production.** Demo memberships cannot submit shared timetable votes. Demo passwords are intentionally not documented here.
 
-For a local demo, run `python manage.py seed_demo` to create sample accounts. Do not run the demo seeding command on a public deployment.
+To create a local administrator, run `python manage.py createsuperuser`, then visit `/admin/`.
 
-These are local-only fixtures; demo memberships are explicitly ineligible for shared timetable votes. The generated synthetic examples are `fixtures/demo_lpu_cse_timetable.png` and `fixtures/demo_lpu_cse_timetable_crop.png`.
+## Configuration
 
-To run checks and tests:
+| Variable | Required | Purpose |
+| --- | --- | --- |
+| `DJANGO_SECRET_KEY` | Production | Secret Django signing key. Required with `DEBUG=False`; never commit it. |
+| `DJANGO_DEBUG` | Production | Set to `false` on Render. Local default is `true`; Render default is `false`. |
+| `DATABASE_URL` | Production | Neon's direct (non-pooled) PostgreSQL connection URL. SSL is required. |
+| `DJANGO_ALLOWED_HOSTS` | Optional | Comma-separated additional allowed hosts. Render's assigned hostname is read automatically. |
+| `DJANGO_CSRF_TRUSTED_ORIGINS` | Optional | Comma-separated origins; Render's HTTPS origin is read automatically. |
+
+With `DATABASE_URL` absent, Django uses local SQLite. With it present, Django configures PostgreSQL with SSL, connection health checks, and server-side cursors disabled. Use Neon's **direct, non-pooled** connection URL because migrations run as the free Render container starts. No PostgreSQL server or credentials are needed for local SQLite development.
+
+For local PostgreSQL testing, set `DATABASE_URL` in your shell without placing the connection string in source control. Keep `.env` files private; `.gitignore` excludes them.
+
+## Migrations, seed data, and tests
 
 ```sh
-python manage.py check
+python manage.py makemigrations --check --dry-run
+python manage.py migrate
+python manage.py seed_campus
 python manage.py test
 ```
 
-To review submissions, create a staff account with `python manage.py createsuperuser`, then open `/admin/`. A campus moderator must also have an `is_moderator` membership for the campus. The admin review queue supports approve, reject, and request-evidence actions. Official-contact changes need a public source URL; community phone numbers require explicit opt-in. Pending directory entries and reports are never included on public pages.
+`seed_campus` safely creates the public university, campus, categories, and official LPU contacts. Re-running it preserves existing moderator edits. Production startup runs migrations and this public-data seed; it never creates demo accounts.
 
-## Timetables and verification policy
+Timetable screenshots are read and OCR-processed in memory, then discarded. The application stores confirmed timetable fields and an image fingerprint for duplicate warnings, not uploaded image files. No persistent media storage is required. Install Tesseract on macOS with `brew install tesseract`; the production Docker image installs Tesseract and English language data.
 
-The uploader extracts likely course code, weekday, times, room, and effective date with local Tesseract. It displays editable values before saving. Screenshots remain in request memory only; a SHA-256 image fingerprint is retained for duplicate warnings, along with confirmed schedule fields. No uploaded image is retained. Install OCR on macOS with `brew install tesseract`; if it is missing, the upload page reports the install command rather than silently skipping extraction.
+## Deployment architecture
 
-Each user can cast one shared claim for a course occurrence per schedule group and version. Course, room, weekday, and time values are normalized; schedule groups include university/campus, program, term, and section. Distinct image hashes are recorded as a signal, not as proof of unique identity. Repeated uploads cannot add another vote. A conflict marks the public row disputed while leaving the last confirmed row visible; a replacement reaching the configured threshold updates the row and records its previous values in history. Configure the local threshold in **Review settings** in Django Admin.
+```text
+GitHub (main) ──auto-deploy──> Render Free Docker web service
+                                      │
+                                      ├── Django + Gunicorn
+                                      ├── WhiteNoise static files
+                                      └── Tesseract OCR
+                                           │ DATABASE_URL (SSL)
+                                           ▼
+                                    Neon Free PostgreSQL
+```
 
-Shared voting is intentionally disabled for all seeded universities. Enable it only when the institution has a reliable student-identifying email domain: set the university's `primary_domain` and `domain_verification_reliable`, then verify the matching student's campus membership in Admin. An `example.test` demo address or demo membership can never vote. Any account may use its own private planner.
+The root `render.yaml` is configured for the existing repository `aryan23123/campus-compass`, branch `main`, and a free Render web service in Singapore. The Docker image includes Tesseract, collects static assets, and runs migrations plus the idempotent public directory seed before starting Gunicorn. The `/healthz/` endpoint checks the database connection.
 
-The dataset includes ten university profiles because no earlier project plan or implementation existed in the attached empty workspace. LPU is fully seeded with the supplied official public contacts; the other nine are starter profiles, not verified directories. `seed_campus` creates missing records only, so repeat runs preserve moderator edits and status changes.
+### Deploy through Render and Neon
 
-## One-minute demo
+1. Sign in to [Neon](https://console.neon.tech/) and create a **Free** PostgreSQL project in Singapore. The Neon Free plan is permanent and currently does not require a credit card.
+2. In Neon, open **Connect**, select the project's primary branch, turn connection pooling **off**, and copy its direct PostgreSQL connection string. Keep it private.
+3. Sign in to [Render](https://dashboard.render.com/), connect the GitHub account that can access this existing repository, then create a **Blueprint** from `aryan23123/campus-compass` on `main`. Review the service and choose the **Free** compute plan; do not add a paid database or disk.
+4. When Render prompts for the `DATABASE_URL` value (`sync: false` in the Blueprint), paste the real direct, non-pooled connection string from Neon into the secret field. The Blueprint generates `DJANGO_SECRET_KEY` and sets `DJANGO_DEBUG=false`. No other secret or placeholder is needed.
+5. Let Render build and deploy. Review the build/runtime logs and confirm its `/healthz/` check succeeds. On first startup, Django migrates the Neon database and seeds the public directory. Demo accounts are not created.
+6. Render assigns the public `https://<service-name>.onrender.com` address. Verify Explore, Help, sign-in, a private timetable upload, and the health endpoint before replacing the Live Demo placeholder above.
 
-1. Run the setup above, then sign in as `demo-student-1`.
-2. Explore LPU Phagwara: click the illustrated Health Centre landmark, search “ward”, and expand a listing. The illustration is explicitly a schematic, not a navigation map.
-3. Open **Help** and call out national 112, LPU's 24-hour helpline, and the Healthcare department contacts. These are server-rendered and available without JavaScript.
-4. Open **My timetable**, upload `fixtures/demo_lpu_cse_timetable.png`, change a weekday to today, correct a row in the preview, then save. It appears in **Today** as personal.
-5. Upload the same full image once more to see the duplicate-fingerprint warning. The differently cropped example is for OCR/agreement tests; demo membership remains private and cannot add shared confirmations.
+### Free-tier behavior and limits
 
-## Next milestone
+This configuration does not add a paid service. Render Free web services sleep after 15 minutes without traffic, so the first request after idle may take about a minute. Their filesystem is ephemeral; this app does not rely on it for database or user-upload persistence. Neon Free currently includes 100 CU-hours and 1 GB per project with scale-to-zero. Free-tier quotas, availability, and terms can change; check the current [Render Free limitations](https://render.com/docs/free) and [Neon pricing](https://neon.com/pricing). A free deployment is suitable for a demo, not a production availability guarantee.
 
-Today remains timetable-only. Semester notes, faculty publishing, and a student-approved parent dashboard are intentionally not included.
+## Live Demo
+
+_Not deployed yet. The public Render URL will be added after account setup and live verification._
